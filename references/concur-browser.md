@@ -18,7 +18,7 @@ Contents: 1) Which browser · 2) Click and typing rules · 3) Expense forms · 4
 - Coordinates from JavaScript: page rects are in CSS pixels; the screenshot frame is smaller. Factor = `innerWidth / screenshot_width` (e.g. 1355/800). Divide the rect by that factor.
 - Concur dropdowns aren't `<select>` elements: click the arrow → screenshot → click the option. Don't press Enter when focus is uncertain: it once opened a new request form by mistake.
 - Fields that already have a value (Concur pre-fills the last one used): **triple-click** to select and type over it. A single click followed by typing appends the text to the old value.
-- In comments (textarea), `cmd+a` doesn't select; use triple-click.
+- In comments (textarea), select-all (`cmd+a` on macOS, `ctrl+a` on Windows/Linux) doesn't work; use triple-click.
 - After every important change, `zoom` on the form to check before saving.
 - The "Save Expense" button saves the line in the draft; it doesn't submit the report. **The skill never touches "Submit Report".**
 - If the person stops a step (stop button or Esc), stop, check where the page was left and ask before continuing.
@@ -90,7 +90,7 @@ Manage Receipts → **Manage Attachments** shows all pages of the report. Its **
 
 ## 7. What the browser can't do (the person's part)
 
-- **Upload files.** Instructions for the person: Expense → Manage Expenses → "Available Receipts" section → **"Upload New Receipt"** → go to the "To upload to Concur" folder → select all (Cmd + A on Mac, Ctrl + A on Windows) → Open. If it doesn't allow multiple files, drag them from Finder or File Explorer onto that section. Opening the folder for them helps: `open "<path>"` (Mac) or `explorer "<path>"` (Windows).
+- **Upload files.** Instructions for the person: Expense → Manage Expenses → "Available Receipts" section → **"Upload New Receipt"** → go to the "To upload to Concur" folder → select all (Cmd + A on macOS, Ctrl + A on Windows and Linux) → Open. If it doesn't allow multiple files, drag them from Finder, File Explorer or Files onto that section. Opening the folder for them helps: `<python> scripts/files.py open "<path>"`.
 - Alternative from a phone: the SAP Concur app (sign in with the CGIAR email → MS Azure → Authenticator) can photograph receipts and upload them; they show up in "Available Receipts".
 - **Log in** and approve Authenticator prompts.
 - **Submit the report** (Submit Report) and **approve** other people's reports.

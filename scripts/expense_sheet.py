@@ -9,7 +9,10 @@ Each amount is converted with the rate Concur applied and rounded per receipt, j
 Concur, so the total matches the reimbursement in the report to the cent.
 
 Usage:
-    python3 expense_sheet.py data.json output.xlsx [output.pdf]
+    <python> expense_sheet.py data.json output.xlsx [output.pdf]
+
+<python> is the Python that scripts/check_setup.py reports as python_for_scripts
+(python3 on macOS/Linux, py -3 or python on Windows).
 
 data.json (see assets/example_sheet.json):
 {
@@ -32,10 +35,14 @@ Amounts under "days" are in that day's local currency (the one "rate" converts);
 import json
 import sys
 
+# pip's --user flag doesn't work inside a virtual environment.
+USER_FLAG = "" if sys.prefix != getattr(sys, "base_prefix", sys.prefix) else " --user"
+
 try:
     from openpyxl import Workbook
 except ImportError:
-    sys.exit("openpyxl is missing. Install it with: python3 -m pip install openpyxl")
+    sys.exit(f'openpyxl is missing. Install it with: "{sys.executable}" -m pip install{USER_FLAG} openpyxl '
+             "(or run scripts/check_setup.py to see what else is missing).")
 
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -260,8 +267,8 @@ def main():
         try:
             pdf(data, calc, sys.argv[3])
         except ImportError:
-            print("WARNING: reportlab is missing, the PDF was not created. Install it with "
-                  "'python3 -m pip install reportlab' or open the Excel file and export it as PDF.",
+            print(f"WARNING: reportlab is missing, the PDF was not created. Install it with "
+                  f"'\"{sys.executable}\" -m pip install{USER_FLAG} reportlab' or open the Excel file and export it as PDF.",
                   file=sys.stderr)
     print(json.dumps({"per_diem_usd": calc["per_diem"], "other_usd": calc["other_total"],
                       "total_usd": calc["total"]}, ensure_ascii=False))

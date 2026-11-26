@@ -18,24 +18,34 @@ It **never** submits the report, approves anything or types passwords. The perso
 
 **Claude app (desktop or claude.ai):** download `alliance-concur-travel.skill` from [Releases](../../releases) and upload it in the skills settings (Capabilities → Skills).
 
-**Claude Code:**
+**Claude Code**, macOS or Linux:
 
 ```bash
-git clone https://github.com/byliz-ai/alliance-concur-travel.git ~/.claude/skills/alliance-concur-travel
+git clone https://github.com/alliance-datascience/alliance-concur-travel.git ~/.claude/skills/alliance-concur-travel
 ```
 
-To update: `git -C ~/.claude/skills/alliance-concur-travel pull`. In the Claude app, download the new `.skill` and upload it again. The skill checks for a newer version at the start of each use and tells you.
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/alliance-datascience/alliance-concur-travel.git "$env:USERPROFILE\.claude\skills\alliance-concur-travel"
+```
+
+To update: `git -C <that folder> pull`. In the Claude app, download the new `.skill` and upload it again. The skill checks for a newer version at the start of each use and tells you.
 
 ## Requirements
+
+Works on **Windows, macOS and Linux**.
 
 - Skills enabled in Claude.
 - A browser Claude can drive: the Browser pane in the Claude app or the Claude in Chrome extension. Without a browser, the skill still builds the table and the expense sheet, and the person types the data into Concur.
 - A Concur session opened by the person (`eu2.concursolutions.com`).
-- Python 3 with `openpyxl` (and `reportlab` for the PDF), for the expense sheet.
+- Python 3.8+ with `openpyxl` (plus `reportlab` for the PDF and `pillow` for many photos), for the expense sheet.
+
+You don't need to check this yourself: at the start of every use the skill runs `scripts/check_setup.py` and tells you what's missing. Python libraries install in your own user folder, so it can install them for you with your OK. For programs (Python, Chrome…) it offers to install them if you're an administrator on your computer; if you aren't, it gives you an email to Alliance IT support, ready to send. It never installs anything without your yes and never types your password.
 
 ## First use
 
-The first time, the skill asks for the basics and saves them in `~/.claude/alliance-concur-travel/profile.md`: entity, hub, unit, reimbursement currency, corporate card, travel agency and browser. That profile stays **only on each person's computer**; it is not part of this repo.
+The first time, the skill asks for the basics and saves them in `~/.claude/alliance-concur-travel/profile.md` (on Windows, `%USERPROFILE%\.claude\alliance-concur-travel\profile.md`): entity, hub, unit, reimbursement currency, corporate card, travel agency and browser. That profile stays **only on each person's computer**; it is not part of this repo.
 
 In Claude Code or the desktop app's Code tab, the profile file persists between uses. In the Claude chat app each conversation starts from scratch, so the skill hands you the profile as text at the end, to keep in a Claude Project or in Claude's memory.
 
@@ -61,6 +71,9 @@ Reports that were sent back are the most valuable source: each processor comment
 | `SKILL.md` | The skill's instructions: steps, when the person steps in, rules |
 | `references/alliance-concur.md` | Alliance travel policy and Concur screens: expense types, CIAT vs Bioversity, hubs, agencies, contacts |
 | `references/concur-browser.md` | How to drive Concur forms from the browser |
+| `references/setup.md` | Requirements by OS, what to do if something is missing, email to IT |
+| `scripts/check_setup.py` | Checks requirements, admin rights, Downloads folder and version |
+| `scripts/files.py` | Lists, copies and opens files the same way on every OS |
 | `scripts/expense_sheet.py` | Generates the expense sheet (Excel + PDF) |
 | `assets/example_sheet.json` | Sample input for the script |
 | `assets/profile-template.md` | Template for each person's profile, including lessons |
@@ -72,7 +85,7 @@ Reports that were sent back are the most valuable source: each processor comment
 
 Tested end to end on a real 23-line report (CIAT, personal card, Nov 2026). These parts come from the Finance guides and haven't been tested live yet: the corporate card flow, Bioversity specifics and the delegate option. If something in Concur doesn't match, the skill says so, goes with what's on screen and drafts a field note.
 
-This is an unofficial, personal project; it is not maintained or endorsed by the Alliance's Finance team. Alliance policy always takes precedence over what's written here.
+Hosted in the alliance-datascience GitHub organization; it is not an official tool of the Alliance's Finance team. Alliance policy always takes precedence over what's written here.
 
 ## Privacy
 

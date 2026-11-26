@@ -2,7 +2,7 @@
 name: alliance-concur-travel
 description: Prepares and fills in SAP Concur travel requests (Travel Request) and expense reports (Expense Report / Expense Claim) for any staff member of the Alliance of Bioversity International and CIAT (CIAT or Bioversity entity, any hub) from receipts, tickets and boarding passes, and builds the supporting expense sheet in Excel and PDF. Use it whenever someone mentions Concur, an expense report or claim, a travel request, a cash advance, per diem, M&I, DSA or trip receipts, or says things like "I need to do the expense report for my trip to…", "help me with Concur", "my report was sent back" or "create my travel request", even if they don't name the skill. ES — legalizar, legalización, reporte de gastos, solicitud de viaje, anticipo, viáticos, "tengo que legalizar el viaje a…", "me devolvieron el reporte". FR — note de frais, demande de voyage.
 metadata:
-  version: "1.3"
+  version: "1.4"
 ---
 
 # Travel expense reports in SAP Concur (Alliance Bioversity–CIAT)
@@ -20,6 +20,9 @@ Skill files (read them when a step says so):
 
 - `references/alliance-concur.md`: expense types, travel policy rules, CIAT/Bioversity differences, hubs, and what the real Concur screens look like.
 - `references/concur-browser.md`: how to drive Concur in the browser without errors, copy lines, attach receipts, and what the browser can't do.
+- `references/setup.md`: requirements on Windows, macOS and Linux, what to do if something is missing (install it, or email IT), and commands by OS.
+- `scripts/check_setup.py`: checks the requirements, admin rights, the real Downloads folder and the skill's version. Installs nothing.
+- `scripts/files.py`: lists, copies and opens files the same way on every OS.
 - `scripts/expense_sheet.py` and `assets/example_sheet.json`: generate the supporting expense sheet (Excel + PDF).
 - `assets/profile-template.md`: template for each user's profile.
 - `assets/field-note-template.md`: template for the anonymous field note (see "Closing every use: learn").
@@ -46,7 +49,10 @@ The profile keeps what doesn't change from trip to trip (entity, hub, Accounting
 
 ## Getting started: the opening message
 
-First, quietly check whether there's a newer version: compare `metadata.version` at the top of this file with the `tag_name` of the latest release (`curl -s https://api.github.com/repos/byliz-ai/alliance-concur-travel/releases/latest`; on Windows `(Invoke-RestMethod https://api.github.com/repos/byliz-ai/alliance-concur-travel/releases/latest).tag_name`). If the release is newer (e.g. `v1.4` vs `1.3`), add one line to the opening message saying so and how to update (https://github.com/byliz-ai/alliance-concur-travel#install). If there's no internet or the call fails, skip it without comment.
+First, quietly check the setup with `references/setup.md` §2: find Python and run `scripts/check_setup.py`. It reports the OS, what's missing, whether the person is an administrator, the real Downloads folder, the Python to use for the scripts and whether there's a newer version of the skill. Use that OS's commands from then on (`references/setup.md` §5), and the helper scripts whenever possible.
+
+- Everything required is there: don't mention setup (except a newer version, in one line with how to update).
+- Something is missing: put it in the opening message with the plan from `references/setup.md` §3: offer to install it if it's a Python library (no admin needed) or if the person is an administrator; if they aren't, give them the email to IT, ready to send. Nothing is installed without their yes.
 
 Before touching Concur, send **one single message** that gives the person all the information, so they aren't surprised when you ask for something halfway through. It must include:
 
@@ -62,6 +68,7 @@ Before touching Concur, send **one single message** that gives the person all th
 
    | When | What the person does | Why |
    |---|---|---|
+   | At the start, only if something is missing | Approve the installation (and the system's password prompt), or send the email to IT | Installing software is their call, or IT's |
    | At the start | Log in to Concur if needed | The credentials are theirs |
    | After the receipts are read | Answer decision questions (personal days, who paid what, card, reimbursement currency) | Only they know |
    | After the lines are entered | Upload the receipts to "Available Receipts" (a few clicks) | The browser can't upload files |
@@ -88,9 +95,9 @@ Open the trip's TR (Requests → the request) and note: ID, dates, purpose, budg
 
 ### 2. Gather the receipts
 
-- Look for recent files in Downloads (macOS/Linux: `ls -lt ~/Downloads | head`; Windows: `Get-ChildItem $HOME\Downloads | Sort-Object LastWriteTime -Descending | Select-Object -First 15`).
-- WhatsApp file names on macOS have a special space before "AM/PM": copy with a wildcard (`cp ~/Downloads/WhatsApp\ Image\ 2026-11-20\ at\ 11.10.21*`) instead of typing the name.
-- PDFs and images can be read directly with Read. With many photos, build a contact sheet (thumbnails with PIL and their file names) to read them all at once and know which file is which receipt. To use PIL, don't run Python with `-I` (it won't find the user's packages).
+- Look for recent files in the Downloads folder: `<python> scripts/files.py recent --n 20` (`<python>` = `python_for_scripts` from the setup check; without Python, use the commands in `references/setup.md` §5).
+- Copy with `scripts/files.py copy` and a wildcard instead of typing full names: WhatsApp names on macOS have a special space before "AM/PM", and the script treats it as a normal space.
+- PDFs and images can be read directly with Read. With many photos, build a contact sheet (thumbnails with Pillow and their file names) to read them all at once and know which file is which receipt. Don't run Python with `-I` (it won't find the user's libraries).
 - Watch for new files while you work: people often keep adding files (boarding passes, tickets).
 
 ### 3. Read and classify
@@ -118,7 +125,7 @@ Ask them together (or one at a time, if the person prefers) — only those that 
 
 ### 5. Prepare the trip folder
 
-In the Downloads folder create `Expense report <report number> - <trip>/` and copy the receipts with names that start with sequence number, date, vendor and amount (`06 2026-10-26 Hotel X EUR48.00.JPG`). Inside, a subfolder **`To upload to Concur`** with only what goes into the report (no personal expenses, no notices without a price). That way every receipt can be recognized in Concur without opening it.
+In the Downloads folder (`downloads_dir` from the setup check) create `Expense report <report number> - <trip>/` and copy the receipts with names that start with sequence number, date, vendor and amount (`06 2026-10-26 Hotel X EUR48.00.JPG`): `<python> scripts/files.py copy "<pattern>" "<trip folder>" --name "06 2026-10-26 Hotel X EUR48.00"` (it keeps the extension and never overwrites). Inside, a subfolder **`To upload to Concur`** with only what goes into the report (no personal expenses, no notices without a price). That way every receipt can be recognized in Concur without opening it.
 
 ### 6. Create the report and its header
 
@@ -147,13 +154,13 @@ When you finish, compare the number of lines and the total with your table.
 Some processors ask for a sheet with the per diem by day and the other expenses. If the person has a template from their hub, read it and follow its format. If not, use the script:
 
 1. Build a JSON like `assets/example_sheet.json`: per day, the amounts of each receipt in local currency and **the rate Concur applied that day** (it's on each line); under "other", Uber, taxis, train; under "notes", personal days and the Company Paid ticket (it goes as a note, not in the total).
-2. Run `python3 <skill path>/scripts/expense_sheet.py data.json "<folder>/Travel expenses <trip>.xlsx" "<folder>/To upload to Concur/<n> Travel expenses <trip>.pdf"`. It needs `openpyxl`; for the PDF, `reportlab` (if it's missing, the script says so and the person can export the Excel file to PDF from Excel).
+2. Run `<python> "<skill folder>/scripts/expense_sheet.py" data.json "<folder>/Travel expenses <trip>.xlsx" "<folder>/To upload to Concur/<n> Travel expenses <trip>.pdf"`. It needs `openpyxl`; for the PDF, `reportlab` (if it's missing, the script says so and the person can export the Excel file to PDF from Excel).
 3. The total it prints must be **equal** to what Concur reimburses the traveler (report total minus Company Paid). If it's off by cents, check the rates.
 4. Concur only accepts images and PDFs as receipts: the PDF is what gets uploaded.
 
 ### 9. 🙋 The person uploads the receipts
 
-Give them the instructions in `references/concur-browser.md` §7, open the folder for them (macOS: `open "<folder>/To upload to Concur"`; Windows: `explorer "<folder>\To upload to Concur"`) and leave Concur on Expense → Manage Expenses, scrolled down to "Available Receipts". When they say they're done, check that all of them show up by name.
+Give them the instructions in `references/concur-browser.md` §7, open the folder for them (`<python> scripts/files.py open "<folder>/To upload to Concur"`) and leave Concur on Expense → Manage Expenses, scrolled down to "Available Receipts". When they say they're done, check that all of them show up by name.
 
 ### 10. Attach the receipts
 
@@ -210,7 +217,7 @@ At the end of every use (expense report, travel request or a report sent back), 
 - Write it with `assets/field-note-template.md`. **It must be anonymous:** no names, emails, amounts linked to the person, card digits, report or TR IDs, or budget codes. Hub, entity, interface language, expense type and Concur's exact wording are fine.
 - Show it to the person and save it in `~/.claude/alliance-concur-travel/field-notes/<yyyy-mm-dd>-<topic>.md`.
 - Offer how to send it, and say that issues in this repo are **public**:
-  - With a GitHub account: https://github.com/byliz-ai/alliance-concur-travel/issues/new/choose → "Field note", and paste it. If the `gh` CLI is logged in and the person explicitly says yes, you can create it for them: `gh issue create --repo byliz-ai/alliance-concur-travel --label field-note --title "[Field note] <topic>" --body-file <note>`.
+  - With a GitHub account: https://github.com/alliance-datascience/alliance-concur-travel/issues/new/choose → "Field note", and paste it. If the `gh` CLI is logged in and the person explicitly says yes, you can create it for them: `gh issue create --repo alliance-datascience/alliance-concur-travel --label field-note --title "[Field note] <topic>" --body-file <note>`.
   - Without GitHub: they send the note to whoever shared the skill with them (Teams or email), who files it.
 
 ## Keeping the skill up to date

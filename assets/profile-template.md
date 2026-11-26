@@ -12,6 +12,8 @@ Created the first time the skill is used and saved in `~/.claude/alliance-concur
   -
 - **Usual travel agency**: and whether it's registered as a supplier in Concur.
 - **Browser**: Claude's Browser pane or Chrome.
+- **Computer**: OS (Windows / macOS / Linux) and whether the person is an administrator.
+- **Python for the scripts**: `python_for_scripts` from `scripts/check_setup.py`.
 - **How they like to work**: e.g. resolve pending items one at a time; conversation language.
 - **Hub expense sheet template**: none / file name and where it is.
 
