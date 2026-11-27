@@ -6,6 +6,13 @@ Usage:
     <python> files.py recent [--dir DIR] [--n 20]      # newest files first: date, size, name
     <python> files.py copy PATTERN DEST_DIR [--name NEW_NAME] [--dir DIR]
     <python> files.py open PATH                        # open a folder or file in the file manager
+    <python> files.py mail --to ADDRESS --subject TEXT --body-file NOTE   # open a ready email draft
+    <python> files.py notes                            # field notes not sent yet
+    <python> files.py mark-sent NOTE --via email|github  # record that the person sent it
+
+mail: opens a new email in the person's mail app with the note as its text, and also copies the
+note to the clipboard (if the mail app doesn't open, or the note is too long for a mail link, they
+paste it into a new email). It never sends anything: the person presses Send.
 
 copy: PATTERN is a wildcard (e.g. "WhatsApp Image 2026-11-20 at 11.10.21*") matched, ignoring
 case, against the file names in DIR (default: Downloads). Odd spaces in names (WhatsApp on macOS
@@ -17,14 +24,18 @@ originals are never moved or changed (the copy keeps the file's date).
 import argparse
 import fnmatch
 import os
+import re
 import shutil
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_setup import downloads_dir  # noqa: E402
+from check_setup import downloads_dir, unsent_notes  # noqa: E402
+
+MAILTO_MAX = 1800  # longer mail links get cut off by some mail apps (e.g. Outlook on Windows)
 
 ODD_SPACES = {" ": " ", " ": " ", " ": " ", " ": " "}
 
@@ -85,13 +96,72 @@ def cmd_open(a):
     p = Path(a.path)
     if not p.exists():
         sys.exit(f"Not found: {p}")
-    if sys.platform.startswith("win"):
-        os.startfile(str(p))  # noqa: S606 (Windows only)
-    elif sys.platform == "darwin":
-        subprocess.run(["open", str(p)], check=False)
-    else:
-        subprocess.run(["xdg-open", str(p)], check=False)
+    open_target(str(p))
     print(f"OPENED: {p}")
+
+
+def open_target(target):
+    if sys.platform.startswith("win"):
+        os.startfile(target)  # noqa: S606 (Windows only)
+    elif sys.platform == "darwin":
+        subprocess.run(["open", target], check=False)
+    else:
+        subprocess.run(["xdg-open", target], check=False)
+
+
+def to_clipboard(text):
+    """Best effort, on every OS. Returns True if the text was copied."""
+    if sys.platform.startswith("win"):
+        cmds = [(["clip"], text.encode("utf-16"))]  # clip.exe reads UTF-16 with a BOM
+    elif sys.platform == "darwin":
+        cmds = [(["pbcopy"], text.encode("utf-8"))]
+    else:
+        cmds = [(["wl-copy"], text.encode("utf-8")), (["xclip", "-selection", "clipboard"], text.encode("utf-8")),
+                (["xsel", "--clipboard", "--input"], text.encode("utf-8"))]
+    for cmd, data in cmds:
+        if shutil.which(cmd[0]):
+            try:
+                if subprocess.run(cmd, input=data, timeout=10).returncode == 0:
+                    return True
+            except (OSError, subprocess.SubprocessError):
+                pass
+    return False
+
+
+def cmd_mail(a):
+    body = Path(a.body_file).read_text(encoding="utf-8")
+    # The Status line and HTML comments are for the local copy, not for the reader.
+    body = re.sub(r"<!--.*?-->", "", re.sub(r"^Status:.*\n+", "", body, count=1, flags=re.M), flags=re.S).strip() + "\n"
+    copied = to_clipboard(body)
+    q = lambda t: quote(t.replace("\r\n", "\n").replace("\n", "\r\n"), safe="")
+    url = f"mailto:{a.to}?subject={q(a.subject)}&body={q(body)}"
+    short = len(url) > MAILTO_MAX
+    if short:
+        hint = "Paste the field note here (it was copied to your clipboard)." if copied else \
+            f"Paste the field note here (file: {a.body_file})."
+        url = f"mailto:{a.to}?subject={q(a.subject)}&body={q(hint)}"
+    open_target(url)
+    print(f"OPENED: email draft to {a.to}, subject {a.subject!r}" + (" (note too long for a mail link: paste it)" if short else ""))
+    print(f"CLIPBOARD: {'note copied' if copied else 'not copied'}")
+    print("The person reviews it and presses Send. If no mail app opened, they write a new email to "
+          f"{a.to} (e.g. in Outlook on the web) and paste the note.")
+
+
+def cmd_notes(_):
+    notes = unsent_notes()
+    print("\n".join(notes) if notes else "No unsent field notes.")
+
+
+def cmd_mark_sent(a):
+    p = Path(a.note)
+    text = p.read_text(encoding="utf-8")
+    line = f"Status: sent by {a.via} on {datetime.now():%Y-%m-%d}"
+    if re.search(r"^Status:.*$", text, re.M):
+        text = re.sub(r"^Status:.*$", line, text, count=1, flags=re.M)
+    else:
+        text = line + "\n\n" + text
+    p.write_text(text, encoding="utf-8")
+    print(f"MARKED: {p.name} -> {line}")
 
 
 def main():
@@ -113,6 +183,16 @@ def main():
     o = sub.add_parser("open")
     o.add_argument("path")
     o.set_defaults(fn=cmd_open)
+    m = sub.add_parser("mail")
+    m.add_argument("--to", required=True)
+    m.add_argument("--subject", required=True)
+    m.add_argument("--body-file", required=True)
+    m.set_defaults(fn=cmd_mail)
+    sub.add_parser("notes").set_defaults(fn=cmd_notes)
+    k = sub.add_parser("mark-sent")
+    k.add_argument("note")
+    k.add_argument("--via", choices=["email", "github"], required=True)
+    k.set_defaults(fn=cmd_mark_sent)
     a = ap.parse_args()
     a.fn(a)
 

@@ -122,11 +122,13 @@ Institutional travel agencies according to the 2024–2025 travel mapping (confi
 | Montpellier | Havas Voyages |
 | Leuven | Omnia Travel (KU Leuven's agency) |
 
+**What has been tested live:** only CIAT-entity accounts processed in Nairobi (NBO). Other hubs have their own practices: a tester reported (Nov 2026) that several things are done differently in the Americas (details pending; note the type "Unsupported Colombia - Meals and Incidentals - Expenses" in §0.6). With an account from another hub, ask at the start what the person's office does differently, follow what they say and what's on screen, save it as a lesson in their profile and put it in the field note, so nobody has to explain it again.
+
 Contacts:
 - Concur support (access, profiles, errors): Alliance-ITsupport@cgiar.org.
 - Corporate card: Alliance-CorporateCreditCard@cgiar.org.
 - Europe travel office: alliance-traveleurope@cgiar.org.
-- Guidelines, videos and FAQs: Alliance-Finance SharePoint ("What you need to know about SAP Concur", "Frequently SAP Concur Asked Questions", "Travel Buddy").
+- Guidelines, videos and FAQs: Alliance-Finance SharePoint ("What you need to know about SAP Concur", "Frequently SAP Concur Asked Questions", "Travel Buddy"). The skill doesn't need them: what matters from them is in this file, so don't search SharePoint for it.
 - Each region has Concur "Champions" (go-to users) who answer local questions.
 
 ## 1. Expense types and accounts

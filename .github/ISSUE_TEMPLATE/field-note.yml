@@ -8,12 +8,13 @@ body:
       value: |
         Thanks for helping the skill learn. **Issues here are public**: don't include names, emails, card digits, report or TR IDs, budget codes, or amounts linked to a person.
         If Claude drafted a field note for you at the end of a session, you can paste it in "What happened" and leave the rest as is.
+        No GitHub account? Email the note to l.llanos@cgiar.org instead.
   - type: input
     id: version
     attributes:
       label: Skill version
       description: Shown in SKILL.md (metadata.version) or in the release you downloaded.
-      placeholder: "1.3"
+      placeholder: "1.5"
   - type: input
     id: hub
     attributes:

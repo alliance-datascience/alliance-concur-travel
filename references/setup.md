@@ -2,7 +2,7 @@
 
 Read at the start of every use (SKILL.md, "Getting started"). The skill works on Windows, macOS and Linux; everything OS-specific is here or in `scripts/check_setup.py` and `scripts/files.py`.
 
-Contents: 1) What's needed · 2) Running the check · 3) If something is missing · 4) Email to IT · 5) Commands by OS
+Contents: 1) What's needed · 2) Running the check · 3) If something is missing · 4) Email to IT · 5) Commands by OS · 6) Fewer permission prompts
 
 ## 1. What's needed
 
@@ -13,7 +13,8 @@ Contents: 1) What's needed · 2) Running the check · 3) If something is missing
 | Python 3.8+ | Yes, for the expense sheet and the helper scripts | `scripts/*.py` | Usually yes |
 | `openpyxl` | Yes | Excel expense sheet | No (installed in the user's own folder) |
 | `reportlab` | No | PDF of the sheet (otherwise export it from Excel) | No |
-| `pillow` | No | Contact sheet for many receipt photos | No |
+| `pillow` | No | Smaller copies of receipt photos (fewer credits) | No |
+| `pypdf` | No | Reading PDF receipts as text (fewer credits); the `pdftotext` program also works | No |
 | `git` | No | Installing/updating the skill with `git clone`/`git pull` | Usually yes |
 | `gh` (GitHub CLI) | No | Sending field notes from the terminal; maintainers | Usually yes |
 
@@ -23,10 +24,11 @@ Whether a browser is connected is checked with the tools (`references/concur-bro
 
 1. **Find Python.** macOS/Linux: `python3 --version`. Windows: `py -3 --version`; if that fails, `python --version`. On Windows, a message about the Microsoft Store, "not recognized" or no output means Python is missing. On Windows, check first which shell runs your commands (Claude Code may use Git Bash or PowerShell): `echo $PSVersionTable` prints something only in PowerShell.
 2. **Run the check** with that Python: `<python> "<skill folder>/scripts/check_setup.py"`. It prints JSON (see the script's header). It installs nothing.
-3. Use **`python_for_scripts`** from the report for every script of the skill, and save it in the profile ("Python for the scripts"), together with the OS.
+3. Use **`python_for_scripts`** from the report for every script of the skill, and save it in the profile ("Python for the scripts"), together with the OS. It may be a different Python from the one that ran the check: if another Python on the computer already has the libraries, the check picks it (`python_note` says so) instead of asking to install them.
 4. Use **`downloads_dir`** as the Downloads folder (on Windows it may be inside OneDrive).
 5. If `update_available` is true, tell the person in one line, with how to update (README, "Install").
-6. **In the Claude chat app** the skill runs in a sandbox: Python is already there, and a missing library can be installed with pip right there (no admin, no IT; it disappears when the conversation ends). The rest of this file is for skills installed on the person's computer.
+6. If `unsent_field_notes` lists files, the opening message asks to send them first (`references/learning.md` §2).
+7. **In the Claude chat app** the skill runs in a sandbox: Python is already there, and a missing library can be installed with pip right there (no admin, no IT; it disappears when the conversation ends). The rest of this file is for skills installed on the person's computer.
 
 If `ready` is true and nothing optional is missing that matters for this trip, say nothing about setup.
 
@@ -100,3 +102,20 @@ Other differences to keep in mind:
 - File manager: Finder (macOS), File Explorer (Windows), Files (Linux).
 - Don't run Python with `-I`: it ignores libraries installed with `pip --user`.
 - Always quote paths: folder names often have spaces.
+
+## 6. Fewer permission prompts
+
+Many "do you allow this?" prompts come from the app or the browser, not from the skill. The person can reduce them; **they change these settings themselves** (Claude never changes permission settings or clicks Allow for them). Suggest it in one line at the start; don't insist.
+
+- **Claude in Chrome:** by default it asks before each action on a site. When it asks on `eu2.concursolutions.com`, choose **"Always allow actions on this site"**. Concur stops asking on every click; other sites keep asking; Chrome still asks before downloads and sensitive actions. Don't suggest "Skip all approvals": it applies to every site.
+- **Claude's Browser pane** (desktop app): allow the Concur site when it asks.
+- **Claude Code** (terminal): to stop being asked before each of the skill's scripts, the person can add rules to `~/.claude/settings.json` (all projects), under `permissions.allow`. Rules match the command text, and `*` matches anything. For example:
+
+  ```json
+  { "permissions": { "allow": [
+      "Bash(*python* *alliance-concur-travel/scripts/*)",
+      "Bash(py -3 *alliance-concur-travel/scripts/*)"
+  ] } }
+  ```
+
+  The first rule covers `python3`, `python` or a full path to Python, with or without quotes; the second, the Windows launcher. These rules haven't been tried on every setup, so check them. Wildcard rules match by text, so keep them this narrow; don't allow all of Bash or all browser tools. To check what's active, type `/permissions` in Claude Code. Documentation: https://code.claude.com/docs/en/permissions

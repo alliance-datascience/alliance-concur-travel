@@ -14,6 +14,7 @@ It installs nothing and changes nothing. It prints a JSON report:
   admin               whether this user is an administrator (true / false / null = unknown)
   downloads_dir       the real Downloads folder (follows OneDrive redirection on Windows)
   update_available    whether a newer release of the skill exists (null = couldn't check)
+  unsent_field_notes  feedback notes from earlier uses that haven't been sent yet
 
 If Python itself is missing this script can't run: see references/setup.md.
 """
@@ -37,7 +38,8 @@ MIN_PY = (3, 8)
 PACKAGES = [
     ("openpyxl", "openpyxl", True, "Excel expense sheet"),
     ("reportlab", "reportlab", False, "PDF of the expense sheet (without it, export the Excel file to PDF)"),
-    ("PIL", "pillow", False, "contact sheet to read many receipt photos at once"),
+    ("PIL", "pillow", False, "smaller copies of receipt photos, so reading them costs fewer credits"),
+    ("pypdf", "pypdf", False, "reading PDF receipts as text, which costs fewer credits than reading them as images"),
 ]
 PROBE = (
     "import json, importlib.util\n"
@@ -142,6 +144,45 @@ def probe(python):
         return None
 
 
+def other_pythons(name):
+    """Other Python 3 interpreters on this computer (they may already have the libraries)."""
+    names = ["python.exe", "python3.exe"] if name == "Windows" else ["python3", "python"]
+    seen, found = {Path(sys.executable).resolve()}, []
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for n in names:
+            p = Path(d) / n
+            if not p.is_file() or "WindowsApps" in str(p):  # the Microsoft Store stub opens the Store
+                continue
+            if name == "macOS" and str(p).startswith("/usr/bin/"):
+                # /usr/bin/python3 opens an install dialog when Apple's command line tools are missing.
+                code, _ = run(["xcode-select", "-p"], timeout=10)
+                if code != 0:
+                    continue
+            try:
+                r = p.resolve()
+            except OSError:
+                continue
+            if r not in seen:
+                seen.add(r)
+                found.append(p)
+    return found
+
+
+def unsent_notes():
+    d = PROFILE_DIR / "field-notes"
+    if not d.is_dir():
+        return []
+    out = []
+    for f in sorted(d.glob("*.md")):
+        try:
+            head = f.read_text(encoding="utf-8", errors="replace")[:400]
+        except OSError:
+            continue
+        if not re.search(r"^Status: sent", head, re.M):
+            out.append(str(f))
+    return out
+
+
 def find_chrome(name):
     if name == "macOS":
         cands = [Path("/Applications/Google Chrome.app"), Path.home() / "Applications/Google Chrome.app"]
@@ -206,8 +247,22 @@ def main():
     vp = venv_python()
     venv_pkgs = probe(vp) if vp.exists() else None
     required = [m for m, _, req, _ in PACKAGES if req]
+    python_note = None
     if venv_pkgs and all(venv_pkgs.get(m) for m in required) and not all(pkgs.get(m) for m in required):
         pkgs, python_for_scripts = venv_pkgs, str(vp)
+    if not all(pkgs.get(m) for m in required):
+        # Another Python on this computer may already have the libraries: use it instead of installing.
+        best = None
+        for other in other_pythons(name):
+            op = probe(other)
+            if op and all(op.get(m) for m in required):
+                score = sum(1 for v in op.values() if v)
+                if best is None or score > best[0]:
+                    best = (score, other, op)
+        if best:
+            _, other, op = best
+            pkgs, python_for_scripts = op, str(other)
+            python_note = f"{sys.executable} lacks the libraries; {other} already has them, so the scripts use it."
 
     missing, commands = [], []
     if not py_ok:
@@ -243,6 +298,7 @@ def main():
                    "in_venv": in_venv},
         "packages": pkgs,
         "python_for_scripts": python_for_scripts,
+        "python_note": python_note,
         "ready": py_ok and all(pkgs.get(m) for m in required),
         "missing": missing,
         "install_commands": commands,
@@ -256,6 +312,7 @@ def main():
         "skill_version": current,
         "latest_version": latest,
         "update_available": (vtuple(latest) > vtuple(current)) if (latest and current) else None,
+        "unsent_field_notes": unsent_notes(),
     }
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")

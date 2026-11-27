@@ -2,7 +2,20 @@
 
 What was learned filling in a real 23-line report (Nov 2026). Read before touching Concur.
 
-Contents: 1) Which browser · 2) Click and typing rules · 3) Expense forms · 4) Copying similar lines · 5) Attaching receipts · 6) Report attachments · 7) What the browser can't do
+Contents: 0) Spend fewer steps · 1) Which browser · 2) Click and typing rules · 3) Expense forms · 4) Copying similar lines · 5) Attaching receipts · 6) Report attachments · 7) What the browser can't do · 8) Reading the page without screenshots
+
+## 0. Spend fewer steps
+
+Every tool call is a turn, and every turn re-reads the whole conversation. A 20-line report done one click at a time is hundreds of turns. That is where the credits go, not the skill's text. So:
+
+- **Chain predictable actions in one call** with `browser_batch` (both browsers have it: `mcp__Claude_Browser__browser_batch`, `mcp__claude-in-chrome__browser_batch`). Example for one line, with refs from a single `find`: triple-click the date → type → Tab → wait 3 s → triple-click the amount → type → Tab → triple-click the purpose → type → triple-click the comment → type → run `__form()` (§8). One call instead of ten. The batch stops at the first error; look at what it returns.
+- **Check with text, not pictures.** Use `__form()`, `__rows()` and `__alerts()` (§8) to verify a form or the list. Take a screenshot only when something unexpected happens or you need coordinates, and pass `scale: 0.5` when the tool accepts it. Don't `zoom` after every field.
+- **Locate elements with `find`** (short answers). Avoid `read_page` and `get_page_text` on Concur pages: they're very long.
+- **Target: about 3 calls per line.** (1) `find` the fields of the open form, (2) one batch that fills them and ends with `__form()`, (3) one batch that saves and opens the next line. Dropdowns (expense type, city, supplier) need one extra call to pick the option; Duplicate (§4) keeps city and supplier, so most meal lines skip them.
+- **Record progress in batches**: after every 5 or so saved lines, one call `<python> scripts/trip.py set "<trip>" 7 status=entered rate=1.085 8 status=entered rate=1.085 …` with the rate Concur showed for each line.
+- Don't reload pages you don't need to: it wipes the JS helpers.
+
+These are new in v1.5 and haven't been tested end to end yet. If a batch or a helper doesn't behave as described, go back to single steps, finish the job, and describe what happened in the field note.
 
 ## 1. Which browser
 
@@ -11,6 +24,7 @@ Contents: 1) Which browser · 2) Click and typing rules · 3) Expense forms · 4
 - Before working, open the profile menu (initials, top right) and read **whose account it is**. It may be a colleague's; say so in the chat. Close the menu with Escape.
 - Concur also lets someone be a **delegate** for another person (the account owner sets it up in their profile; there's a video in the Finance FAQ). In that case the person logs in with their own account and acts on behalf of the other: confirm on whose behalf they are acting before entering anything. (The exact name of that menu option hasn't been verified; record it here the first time it's seen.)
 - If Concur asks for a login, the person does it. Never type credentials or approve Authenticator prompts.
+- **Permission prompts.** Claude in Chrome asks before each action on a site unless the person allows more. When it asks on `eu2.concursolutions.com`, the person can choose **"Always allow actions on this site"**: Concur stops asking on every click, other sites keep asking, and Chrome still asks before downloads and sensitive actions. Suggest it once, at the start; the choice is theirs, and you never click Allow for them. The Browser pane may also ask to allow the site once. More in `references/setup.md` §6.
 
 ## 2. Click and typing rules
 
@@ -19,7 +33,7 @@ Contents: 1) Which browser · 2) Click and typing rules · 3) Expense forms · 4
 - Concur dropdowns aren't `<select>` elements: click the arrow → screenshot → click the option. Don't press Enter when focus is uncertain: it once opened a new request form by mistake.
 - Fields that already have a value (Concur pre-fills the last one used): **triple-click** to select and type over it. A single click followed by typing appends the text to the old value.
 - In comments (textarea), select-all (`cmd+a` on macOS, `ctrl+a` on Windows/Linux) doesn't work; use triple-click.
-- After every important change, `zoom` on the form to check before saving.
+- Before saving a line, check it once with `__form()` (§8); `zoom` only if that's unclear.
 - The "Save Expense" button saves the line in the draft; it doesn't submit the report. **The skill never touches "Submit Report".**
 - If the person stops a step (stop button or Esc), stop, check where the page was left and ask before continuing.
 
@@ -94,3 +108,35 @@ Manage Receipts → **Manage Attachments** shows all pages of the report. Its **
 - Alternative from a phone: the SAP Concur app (sign in with the CGIAR email → MS Azure → Authenticator) can photograph receipts and upload them; they show up in "Available Receipts".
 - **Log in** and approve Authenticator prompts.
 - **Submit the report** (Submit Report) and **approve** other people's reports.
+
+## 8. Reading the page without screenshots
+
+Paste once per page load (javascript tool), next to the helpers in §5. They only read; they never click or type.
+
+```js
+window.__n = s => (s || '').replace(/\s+/g, ' ').trim(); // \s also covers no-break spaces
+// Visible fields of the open form: {"Transaction Date": "10/26/2026", "Amount": "31.40", ...}
+window.__form = () => {
+  const nameOf = el => {
+    const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    const byIds = ids.map(id => document.getElementById(id)).filter(Boolean).map(e => e.innerText).join(' ');
+    const lab = el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+    return __n(el.getAttribute('aria-label') || byIds || (lab && lab.innerText) || el.name || '').slice(0, 40);
+  };
+  const out = {};
+  document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox]').forEach(el => {
+    if (!el.offsetParent) return;
+    const k = nameOf(el); if (!k) return;
+    const v = __n('value' in el && el.tagName !== 'DIV' ? el.value : el.innerText).slice(0, 80);
+    if (!(k in out) || v) out[k] = v;
+  });
+  return out;
+};
+// Rows of the expense list (one string per row), to compare with trip.py table.
+window.__rows = () => [...document.querySelectorAll('table tbody tr')].map(r => __n(r.innerText)).filter(Boolean);
+// Errors or warnings shown on the page.
+window.__alerts = () => [...document.querySelectorAll('[role=alert],[aria-live=assertive],[class*=error i]')].map(e => __n(e.innerText)).filter(Boolean).slice(0, 10);
+```
+
+- If `__form()` returns `{}` or misses a field, the form hasn't finished loading (wait 2 s), or Concur labels that field differently: use `find` for it, and mention it in the field note.
+- To check the whole report at once: open the report, `__rows()`, and compare count, dates and amounts with `<python> scripts/trip.py table "<trip>"`. Then `__alerts()` or View Alerts.
