@@ -33,16 +33,17 @@ One object per receipt (a file with two receipts gives two objects with the same
 | `source` | The original file: the `path` from `receipts.py scan`, not the `read` copy |
 | `kind` | `receipt` (something paid, with an amount) · `ticket_invoice` (agency invoice or e-ticket with a price) · `boarding_pass` · `travel_notice` (itinerary or booking with no price) · `other` |
 | `date`, `time` | Date of the purchase as `YYYY-MM-DD`; time as `HH:MM` (24 h) if shown |
-| `vendor`, `city`, `country` | Business name; city and country of the purchase, country in English |
+| `vendor`, `city`, `country` | Business name as people know it (e.g. the hotel's name); city and country of the purchase, country in English |
+| `legal_name`, `tax_id` | The company that issued the invoice (it often differs from the business name, e.g. a hotel billed by "<something> S.A.C.") and its tax ID (NIT, RUC, PIN, VAT…), if printed. Concur's Supplier list is searched by these |
 | `amount`, `currency` | Total paid (with tax and tip), as a number; ISO currency code (EUR, KES, COP…) |
 | `card_last4` | Last 4 digits of the card, if shown |
-| `what` | 2–6 words in English: "dinner for 1", "taxi airport - hotel" |
+| `what` | 2–6 words in English: "dinner for 1", "taxi airport - hotel". For a hotel bill, the nights it covers and any meals it includes ("3 nights 10-13 Nov + breakfast"), so they aren't asked about or claimed again |
 | `type` | Concur expense type, below |
-| `meal` | For meals: `breakfast` (before 11:00), `lunch` (11:00–17:00), `dinner` (after 17:00); a single coffee or snack in transit: `incidentals` |
+| `meal` | For meals, by the time printed on the receipt, not by the kind of food: `breakfast` (before 11:00), `lunch` (11:00–17:00), `dinner` (after 17:00); a single coffee or snack in transit: `incidentals`. No time on the receipt: leave it `null` and say so in `doubt` |
 | `confidence` | `high`, or `low` if anything had to be read with effort |
 | `doubt` | What's unclear, in a few words; otherwise leave it out |
 | `skip` | Only for an exact duplicate of another file (say which). Personal days are the traveler's decision: mention them under `doubt`, never `skip` |
 
-Expense types: meals → `Meals and incidentals` · Uber, taxi, local bus or metro → `Local Transport` · air ticket → `Fare Int.` (international) or `Fare National` · intercity train or bus → `Fare National` · hotel → `Hotel / Room Allowance` · SIM card, insurance, bank or service fees → `Travel Expenses - General & miscellaneous` · visa → `Visas` · a meal for several people → `Representation - Hospitality Expenses`, with a `doubt` asking who was there.
+Expense types: meals → `Meals and incidentals` · Uber, taxi, local bus or metro → `Local Transport` · air ticket → `Fare Int.` (international) or `Fare National` · intercity train or bus → `Fare National` · hotel → `Hotel / Room Allowance` · SIM card, insurance, bank or service fees → `Travel Expenses - General & miscellaneous` · visa → `Visas` · a meal for several people, or an invoice for food or catering for guests or participants → `Representation - Hospitality Expenses` (or the workshop line of the TR, if there is one), with a `doubt` asking who attended. These are expenses: never `skip` them.
 
 **Never guess.** If a value can't be read, leave it `null`, set `confidence` to `low` and say why in `doubt`. An invented amount in an expense report is a serious problem for the traveler. Copy only these fields: no other personal data from the receipts.

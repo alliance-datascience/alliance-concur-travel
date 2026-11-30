@@ -2,7 +2,7 @@
 name: alliance-concur-travel
 description: Prepares and fills in SAP Concur travel requests (Travel Request) and expense reports (Expense Report / Expense Claim) for any staff member of the Alliance of Bioversity International and CIAT (CIAT or Bioversity entity, any hub) from receipts, tickets and boarding passes, and builds the supporting expense sheet in Excel and PDF. Use it whenever someone mentions Concur, an expense report or claim, a travel request, a cash advance, per diem, M&I, DSA or trip receipts, or says things like "I need to do the expense report for my trip to…", "help me with Concur", "my report was sent back" or "create my travel request", even if they don't name the skill. ES — legalizar, legalización, reporte de gastos, solicitud de viaje, anticipo, viáticos, "tengo que legalizar el viaje a…", "me devolvieron el reporte". FR — note de frais, demande de voyage.
 metadata:
-  version: "1.5"
+  version: "1.6"
 ---
 
 # Travel expense reports in SAP Concur (Alliance Bioversity–CIAT)
@@ -34,7 +34,7 @@ Skill files (read each when a step says so, and only the section you need):
 - **Never invent data.** An unreadable receipt or a missing amount (e.g. a train notice without a price) is marked as pending and asked about.
 - **Never delete** receipts, files or lines unless asked. In Concur the Delete icon sits right next to Attach (browser §5).
 - Don't move or rename the original files: work on copies.
-- Work only in the account the person opened and is entitled to manage (their own, or someone else's who made them a delegate). If the open account belongs to someone else, say so and confirm before touching anything.
+- Work only in the account the person opened and is entitled to manage (their own, or someone else's who made them a delegate). If the open account belongs to someone else, say so and confirm before touching anything. Never suggest the administrator proxy to a regular user (`references/concur-browser.md` §1).
 - Never send an email or post an issue for the person, and never approve a permission prompt for them: they press Send or Allow.
 
 ## Spending few credits
@@ -52,7 +52,7 @@ The person is asked things only at the moments in the table under "Getting start
 
 - Decision questions go in **one block** after the receipts are read (one at a time only if the person asks for it).
 - **One approval:** show the table (`trip.py table`) with the decisions applied. Their yes covers creating the report, entering every line, building the sheet and attaching the receipts. Don't ask "shall I continue?" between lines or steps; give a one-line progress update every ~5 lines.
-- Stop and ask only for: a login or Authenticator prompt; a step only they can do (uploading files, submitting); something that changes money or contradicts the approved table (an unreadable amount, a new receipt, Concur refusing a value after two tries). Anything that doesn't block goes on a list for the end.
+- Stop and ask only for: a login or Authenticator prompt; deleting anything or downloading a file (always the person's yes); a step only they can do (uploading files, submitting); something that changes money or contradicts the approved table (an unreadable amount, a new receipt, Concur refusing a value after two tries). Anything that doesn't block goes on a list for the end.
 - **Permission prompts** come from the app or the browser, not from the skill. Mention once, at the start, how to reduce them (`references/setup.md` §6; for Chrome, "Always allow actions on this site" on Concur). Never approve them for the person.
 
 ## First use: the profile
@@ -75,7 +75,7 @@ Then send **one single message** with:
 1. **Pending feedback**, only if `unsent_field_notes` isn't empty: ask them to send it first, one line per note (`references/learning.md` §2).
 2. **Setup**, only if something is missing: the plan from `references/setup.md` §3 (install with their yes, or the email to IT). A newer version: one line with how to update.
 3. **What you'll do**, as the 4 phases below in one line each.
-4. **What you need**, as a checklist adapted to the case: Concur open and logged in (Browser pane, or Chrome with the Claude extension) in the traveler's account; the receipts (photos or PDFs) in Downloads or in the chat, including Uber/taxis; the agency email or invoice with the **ticket price** and the **boarding passes**; train or bus tickets **with their price**; whether the event provided meals and whether there was a cash advance; the hub's expense sheet template, if the processor asks for one.
+4. **What you need**, as a checklist adapted to the case: Concur open and logged in, in the traveler's account, preferably in Chrome with the Claude extension (Claude's Browser pane may not get through the CGIAR sign-in); the receipts (photos or PDFs) in Downloads or in the chat, including Uber/taxis; the agency email or invoice with the **ticket price** and the **boarding passes**; train or bus tickets **with their price**; whether the event provided meals and whether there was a cash advance; the hub's expense sheet template, if the processor asks for one.
 5. **When they'll step in:**
 
    | When | What the person does |
@@ -99,24 +99,26 @@ Do phase 1 and the sheet, and deliver `trip.py table` in data-entry order with e
 
 ### Phase 1: Prepare (nothing changes in Concur)
 
-1. **Concur and the TR.** Follow `references/concur-browser.md` §1: find the Concur tab, read **whose account it is**, check the home page (approved requests without a report, drafts; don't touch pending approvals). Open the trip's TR and note its ID, dates, purpose, budget code or AEC, Accounting Office and **each approved line**. If an Outlook connector is available, Concur notifications (`concursolutions.com`) also help find it.
+1. **Concur and the TR.** Follow `references/concur-browser.md` §1: find the Concur tab, read **whose account it is**, check the home page (approved requests without a report, drafts; don't touch pending approvals). Open the trip's TR and note its ID, dates, purpose, budget code or AEC, Accounting Office and **each approved line**. Look also at **Available Expenses** (corporate card charges) and **Available Receipts** (receipts already uploaded, e.g. from the Concur mobile app): match them with the receipts you'll read. A receipt with no card charge may be an out-of-pocket expense; a card charge with no receipt needs one. If an Outlook connector is available, Concur notifications (`concursolutions.com`) also help find it.
 2. **Trip folder:** `<python> scripts/trip.py init "<downloads_dir>/Expense report - <trip>" --name "<trip>" --currency <reimbursement currency> --supplier "(00000000) N/A"` (the supplier default is for CIAT; leave it out for Bioversity). Then `trip.py set "<trip>" report tr=<ID> approved_mi_usd=<M&I in the TR> title="<Name - Trip - Travel Request X / Expense Report Y>"`.
 3. **Read the receipts** as in `references/receipts.md`: `receipts.py scan`, one helper agent, `trip.py import`. Watch for files added later.
 4. **Classify and check** with `trip.py table` and `status`:
    - **Official vs. personal days:** compare the TR dates with the **boarding passes** and where the receipts are from. A return flight days after the TR ends, or receipts in another city, mean personal days: ask, don't assume.
    - **Daily meal cap:** M&I approved in the TR ÷ days; flag the days over it.
+   - **Hotel nights** come from the hotel invoice (check-in to check-out). Don't ask about a night it doesn't cover unless the trip dates show the person was still away with no other lodging; if you ask, say why.
    - **Rural area:** M&I is claimed per day with percentages, without receipts (`references/alliance-concur.md` §3).
-5. **🙋 Decision questions, in one block**, only those that apply and aren't in the profile: personal or corporate cards (with a corporate card, charges appear on their own in "Available Expenses"); who bought the air ticket and where its price is; who paid the train or bus and how much; meals provided by the event or the hotel; until which day the trip was official and which expenses that day were personal; meals shared with others (Hospitality); cash advance and its amount; reimbursement currency (only those valid for their Accounting Office); plus the doubts in `trip.py status`.
+5. **🙋 Decision questions, in one block**, only those that apply and aren't in the profile: personal or corporate cards (with a corporate card, charges appear on their own in "Available Expenses"); who bought the air ticket and where its price is; who paid the train or bus and how much; meals provided by the event or the hotel; until which day the trip was official and which expenses that day were personal; meals shared with others (Hospitality); cash advance and its amount; expenses with no receipt (lost or never given); reimbursement currency (only those valid for their Accounting Office); plus the doubts in `trip.py status`. Every amount you mention says where it comes from (a TR line, the cash advance, a receipt); read the cash advance amount in Concur, never work it out from other figures.
 6. **Apply the answers** with `trip.py set` (e.g. `5 status=skip`, `12 payment="Company Paid"`, `3 purpose="Dinner" comment="…"`) and `trip.py add` for lines without a receipt file of their own (e.g. the agency ticket: type, date = issue date, vendor, payment, currency, amount, `sources=<invoice>`; boarding passes with `set <n> sources+=<file>`).
-7. **🙋 The one approval:** show `trip.py table` and the totals from `trip.py status`. On their yes: `trip.py files "<trip>"` (copies every receipt into `To upload to Concur`, named `06 2026-10-26 Hotel X EUR48.00.jpg`, so each one is recognizable in Concur without opening it; personal expenses and notices without a price stay out) and `trip.py set "<trip>" trip phase=enter`.
+7. **🙋 The one approval:** show `trip.py table` and the totals from `trip.py status`. Every receipt read is either a line or under "Not claimed" with its reason, so the person sees what was left out; food or catering for guests is an expense (Hospitality), never left out. On their yes: `trip.py files "<trip>"` (copies every receipt into `To upload to Concur`, named `06 2026-10-26 Hotel X EUR48.00.jpg`, so each one is recognizable in Concur without opening it; personal expenses and notices without a price stay out) and `trip.py set "<trip>" trip phase=enter`.
 
 ### Phase 2: Enter it in Concur
 
 8. **Report and header.** From the approved TR: **"Create Expense Report"** (top right). In Report Details → Report Header: **Reimbursement Currency** (without it Concur won't let them submit); **Personal Travel on this trip** = "Yes" if there were personal days; **Comment**: one line for the processor, e.g. "Official travel 25-30 Oct 2026 (30 Oct = return day). Personal days 31 Oct - 6 Nov at traveler's own cost; not claimed." Save the report ID: `trip.py set "<trip>" report report_id=<ID>`.
 9. **Lines.** `trip.py next "<trip>"` gives every field of the next line. Enter it following `references/concur-browser.md` §0 and §3–4 (field order, supplier, Duplicate for meals) and the entity differences in `references/alliance-concur.md` §0.8. After every ~5 lines, record them: `trip.py set "<trip>" 7 status=entered rate=<rate Concur showed> 8 status=entered rate=…`. Criteria:
-   - **Corporate card:** the charges are already in "Available Expenses": add them from there (Add Expense → Select from Available Expenses), set the type and attach the receipt; don't create them by hand (they'd be duplicated). Corporate card holders shouldn't claim out-of-pocket expenses except in special cases.
-   - **Out-of-pocket** (cash or personal card): Out-of-Pocket, comment with the actual vendor and the last digits of the card. CIAT entity: supplier "(00000000) N/A" if the merchant isn't registered.
+   - **Corporate card:** the charges are already in "Available Expenses": add them from there (Add Expense → Select from Available Expenses), set the type and attach the receipt; don't create them by hand (they'd be duplicated). They may arrive with type "Undefined" and a default city (PAL: in COP, city Palmira): set the type, city, supplier, request line and comment on each. Corporate card holders shouldn't claim out-of-pocket expenses except in special cases.
+   - **Out-of-pocket** (cash or personal card): Out-of-Pocket, comment with the actual vendor and the last digits of the card. CIAT entity: search the supplier by the legal name or tax ID on the invoice (`trip.py next` shows them); "(00000000) N/A" only if it isn't registered. CIAT staff in the Americas: every foreign company goes as "(444444444) PAGOS AL EXTRANJERO" (`references/alliance-concur.md` §0.9).
    - **Agency ticket:** "Fare Int." (or "Fare National" if domestic), **Company Paid**, supplier = the agency (search by name), date = ticket issue date, amount from the agency email or invoice, comment with the e-ticket number, flights and whether the return includes personal days.
+   - **No receipt:** only with the Missing Receipt Declaration, if the hub accepts it (`references/alliance-concur.md` §2, "Lost receipt"; PAL: a Word form with the date and amount of each expense, signed (an electronic signature is fine) and uploaded as PDF; supplier = the employee; §0.9). Never claim a meal that is already on a hotel receipt.
    - **Train or bus paid by the traveler:** "Fare National", Out-of-Pocket, date = purchase date.
    - **Old purchase dates** trigger "transaction date is older than your company allows": add "Transaction date is the purchase date (dd Mmm), bought in advance of travel on dd Mmm."
    - **Cash advance:** out-of-pocket expenses are offset against it; if money is left over, add a "Cash Advance Return" line for the balance (`references/alliance-concur.md` §5).
@@ -128,11 +130,11 @@ Do phase 1 and the sheet, and deliver `trip.py table` in data-entry order with e
 
 12. **🙋 The person uploads the receipts:** give them the steps in `references/concur-browser.md` §7, open the folder for them (`<python> scripts/files.py open "<trip>/To upload to Concur"`) and leave Concur on Expense → Manage Expenses, scrolled to "Available Receipts". When they're done, check that all show up by name.
 13. **Attach** each receipt following `references/concur-browser.md` §5 (`trip.py next "<trip>" --for attach` tells which file goes with which line); record them in batches with `status=attached`. For the ticket, attach the agency email or invoice and add the boarding passes.
-14. **🙋 The person uploads the sheet PDF** in Manage Receipts → Manage Attachments → **Add** (browser §6). Then check that the page count went up.
+14. **🙋 The person uploads the sheet PDF** (and the signed missing receipts declaration, if there is one) in Manage Receipts → Manage Attachments → **Add** (browser §6). Then check that the page count went up.
 
 ### Phase 4: Review and close
 
-15. **Final review:** View Alerts must show **0 errors**; explain every warning left (the cash advance one and "reconcile Fare" are fixed reminders). No line without a receipt. Check the report against the profile's **Lessons** and point out anything that could repeat.
+15. **Final review:** View Alerts must show **0 errors**; explain every warning left (the cash advance one and "reconcile Fare" are fixed reminders). No line without a receipt (or, where the hub accepts it, the Missing Receipt Declaration), and every corporate card charge of the trip is in this report. Check the report against the profile's **Lessons** and point out anything that could repeat.
 16. **Summary**, separating what the company pays from what is reimbursed, explained in plain words ("the Alliance paid the agency for the ticket; you don't get it back, it's only recorded"):
 
     | | Reimbursement currency |

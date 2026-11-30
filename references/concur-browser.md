@@ -19,10 +19,12 @@ These are new in v1.5 and haven't been tested end to end yet. If a batch or a he
 
 ## 1. Which browser
 
-- First check where the session is: `mcp__Claude_Browser__tabs_context` (Claude's Browser pane) or `mcp__claude-in-chrome__tabs_context_mcp` (Chrome). Use whichever has a tab on `eu2.concursolutions.com`.
+- First check where the session is: `mcp__Claude_Browser__tabs_context` (Claude's Browser pane) or `mcp__claude-in-chrome__tabs_context_mcp` (Chrome). Use whichever has a tab on `eu2.concursolutions.com`. For Concur, prefer **Chrome with the Claude extension**: Claude's Browser pane couldn't get through the CGIAR single sign-on (seen Nov 2026). Don't ask the person which browser Concur is open in: check both.
 - If neither is connected: for Chrome, the person installs the "Claude in Chrome" extension and signs in with their Claude account; otherwise continue without a browser (see SKILL.md, "If no browser is available").
 - Before working, open the profile menu (initials, top right) and read **whose account it is**. It may be a colleague's; say so in the chat. Close the menu with Escape.
-- Concur also lets someone be a **delegate** for another person (the account owner sets it up in their profile; there's a video in the Finance FAQ). In that case the person logs in with their own account and acts on behalf of the other: confirm on whose behalf they are acting before entering anything. (The exact name of that menu option hasn't been verified; record it here the first time it's seen.)
+- **Acting for someone else** is done as their **delegate**: the account owner adds the person as a delegate in their Concur profile (there's a video in the Finance FAQ). The person logs in with their own account and uses **Act as Another User** (seen Nov 2026), which lists the people who made them a delegate. Confirm on whose behalf they're acting before entering anything. If the traveler isn't in that list, the traveler has to add them as a delegate first.
+- The same menu shows **"An Administrator (Proxy)"**. That's only for Concur administrators: never suggest it to a regular user.
+- While acting as another user, don't open Concur addresses in the address bar (or with `navigate`): the other user's session is lost and Concur asks to sign in again (seen with the administrator proxy). Move around by clicking.
 - If Concur asks for a login, the person does it. Never type credentials or approve Authenticator prompts.
 - **Permission prompts.** Claude in Chrome asks before each action on a site unless the person allows more. When it asks on `eu2.concursolutions.com`, the person can choose **"Always allow actions on this site"**: Concur stops asking on every click, other sites keep asking, and Chrome still asks before downloads and sensitive actions. Suggest it once, at the start; the choice is theirs, and you never click Allow for them. The Browser pane may also ask to allow the site once. More in `references/setup.md` §6.
 
@@ -40,7 +42,7 @@ These are new in v1.5 and haven't been tested end to end yet. If a batch or a he
 ## 3. Expense forms
 
 - **City (City of Purchase):** click the field, click the search box that appears, type the city, wait 2–3 s, pick "City, COUNTRY". The city sets the currency and the day's rate on its own.
-- **Supplier:** required for CIAT. Open it, type "N/A", pick "(00000000) N/A". For registered agencies, search by name (e.g. "Satguru" → "(KENP000599474Q) SATGURU TRAVEL AND TOUR SERVICES LIMITED").
+- **Supplier:** required for CIAT. Open it, type "N/A", pick "(00000000) N/A". For registered businesses, search by a distinctive word of the legal name on the invoice, or by its tax ID (`trip.py next` shows both): the trade name often isn't what's registered (e.g. "Satguru" → "(KENP000599474Q) SATGURU TRAVEL AND TOUR SERVICES LIMITED"). Use "(00000000) N/A" only when the search finds nothing. Exception: CIAT staff in the Americas use "(444444444) PAGOS AL EXTRANJERO" for every foreign company (`references/alliance-concur.md` §0.9).
 - **Date and rate:** when the date changes, the rate reloads with a delay. Safe order: date → Tab → wait 3 s → amount → Tab. If you save before that, you get "you must provide valid information for: Exchange Rate".
 - **USD amount that doesn't update:** if the amount is the same as before it isn't recalculated; type a different value and then the right one (or 16.5 instead of 16.50).
 - **Payment Type:** defaults to "Out-of-Pocket"; for the agency ticket change it to "Company Paid".

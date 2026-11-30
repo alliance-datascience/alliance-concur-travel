@@ -22,7 +22,7 @@ key=value pairs after it change. "null" clears a value. sources+=PATH adds a fil
 
 receipts.json (written while reading the receipts; one object per file):
   {"source": "<original path>", "kind": "receipt|ticket_invoice|boarding_pass|travel_notice|other",
-   "date": "YYYY-MM-DD", "time": "HH:MM", "vendor": "", "city": "", "country": "",
+   "date": "YYYY-MM-DD", "time": "HH:MM", "vendor": "", "legal_name": "", "tax_id": "", "city": "", "country": "",
    "amount": 0.0, "currency": "EUR", "card_last4": "1234", "what": "dinner for 1",
    "type": "<Concur expense type>", "meal": "breakfast|lunch|dinner|incidentals",
    "confidence": "high|low", "doubt": "text if anything is unclear", "skip": "reason, if it isn't claimed"}
@@ -93,7 +93,7 @@ def check_line(ln):
 
 def new_line(t, **kw):
     ln = {"n": max((x["n"] for x in t["lines"]), default=0) + 1, "status": "todo", "date": None, "time": None,
-          "type": None, "meal": None, "city": None, "country": None, "vendor": None,
+          "type": None, "meal": None, "city": None, "country": None, "vendor": None, "legal_name": None, "tax_id": None,
           "supplier": t.get("default_supplier") or None, "payment": "Out-of-Pocket", "currency": None,
           "amount": None, "purpose": None, "comment": None, "card_last4": None, "sources": [],
           "file": None, "rate": None, "usd": None, "doubt": None}
@@ -148,6 +148,7 @@ def cmd_import(a):
             comment = ", ".join(x for x in [r.get("vendor"), f"card ending {r['card_last4']}" if r.get("card_last4") else None] if x) or None
             ln = new_line(t, date=r.get("date"), time=r.get("time"), type=r.get("type"), meal=meal,
                           city=r.get("city"), country=r.get("country"), vendor=r.get("vendor"),
+                          legal_name=r.get("legal_name"), tax_id=r.get("tax_id"),
                           currency=r.get("currency"), amount=r.get("amount"), card_last4=r.get("card_last4"),
                           purpose=purpose, comment=comment, sources=[s] if s else [],
                           doubt=r.get("doubt") or ("low confidence" if r.get("confidence") == "low" else None))
@@ -305,7 +306,9 @@ def cmd_next(a):
     print(f"Line {ln['n']} of {total} [{ln['status']}]")
     rows = [("Expense Type", ln.get("type")), ("Transaction Date", ln.get("date")),
             ("City of Purchase", ", ".join(x for x in [ln.get("city"), ln.get("country")] if x)),
-            ("Supplier", ln.get("supplier")), ("Payment Type", ln.get("payment")),
+            ("Supplier", ln.get("supplier")),
+            ("Supplier search (legal name / tax ID)", " / ".join(x for x in [ln.get("legal_name"), ln.get("tax_id")] if x)),
+            ("Payment Type", ln.get("payment")),
             ("Amount", fmt_amt(ln)), ("Business Purpose", ln.get("purpose")), ("Comment", ln.get("comment")),
             ("Receipt file", ln.get("file") or ", ".join(Path(s).name for s in ln.get("sources", [])))]
     for k, v in rows:

@@ -30,7 +30,7 @@ Contents: 0) Actual screen (0.1 General · 0.2 Request · 0.3 Creating the repor
 | Name (Non-staff), ID Number / Nationality (Non-staff), Family Members | Only if applicable |
 | Insert CIAT * (1) → Insert ALL * (2) → Insert the AEC * (3) | Cascading list: choosing the code in (1) fills in (2) and (3). Options such as "(CIAT-ALL-XXXXXXXXTV2) Travel". Help text: filter on "Either". Includes "Most Recently Used" |
 | UNIT | Locked; comes from the profile |
-| Accounting Office * | Three-letter code of the hub that issues the cash advance or processes the report (Nairobi: **NBO**). Replaces "Cash Advance Entity" and "Travel Office" from the guideline |
+| Accounting Office * | Three-letter code of the hub that issues the cash advance or processes the report (Nairobi: **NBO**; Americas: **PAL**). Replaces "Cash Advance Entity" and "Travel Office" from the guideline |
 | Comment | 500 characters |
 
 "Create Request" saves a draft; it does not submit. In the expected expense lines, M&I and hotel are calculated using the destination's DSA rate (in the request it appears as "Destination City – Room (R) & Per-diem (P) rates in US$", e.g. "(Elsewhere-ES) Elsewhere").
@@ -109,7 +109,7 @@ Intra-Alliance expense (contract held by one entity, paid by the other): the oth
 
 ### 0.9 Hubs, agencies and contacts
 
-Accounting Office: three-letter code of the hub that processes the report (Nairobi = **NBO**). If unknown, look it up in one of the person's previous TRs (Request Header).
+Accounting Office: three-letter code of the hub that processes the report (Nairobi = **NBO**, Americas = **PAL**). If unknown, look it up in one of the person's previous TRs (Request Header).
 
 Institutional travel agencies according to the 2024–2025 travel mapping (confirm with the hub's travel office; they change with contracts):
 
@@ -122,7 +122,7 @@ Institutional travel agencies according to the 2024–2025 travel mapping (confi
 | Montpellier | Havas Voyages |
 | Leuven | Omnia Travel (KU Leuven's agency) |
 
-**What has been tested live:** only CIAT-entity accounts processed in Nairobi (NBO). Other hubs have their own practices: a tester reported (Nov 2026) that several things are done differently in the Americas (details pending; note the type "Unsupported Colombia - Meals and Incidentals - Expenses" in §0.6). With an account from another hub, ask at the start what the person's office does differently, follow what they say and what's on screen, save it as a lesson in their profile and put it in the field note, so nobody has to explain it again.
+**What has been tested live:** CIAT-entity reports processed in Nairobi (NBO) and in the Americas (PAL), Nov 2026. Other hubs have their own practices. With an account from another hub, ask at the start what the person's office does differently, follow what they say and what's on screen, save it as a lesson in their profile and put it in the field note, so nobody has to explain it again.
 
 Contacts:
 - Concur support (access, profiles, errors): Alliance-ITsupport@cgiar.org.
@@ -130,6 +130,22 @@ Contacts:
 - Europe travel office: alliance-traveleurope@cgiar.org.
 - Guidelines, videos and FAQs: Alliance-Finance SharePoint ("What you need to know about SAP Concur", "Frequently SAP Concur Asked Questions", "Travel Buddy"). The skill doesn't need them: what matters from them is in this file, so don't search SharePoint for it.
 - Each region has Concur "Champions" (go-to users) who answer local questions.
+
+#### Americas: Accounting Office PAL
+
+Seen on two real reports (CIAT entity, Nov 2026); confirm on screen and with the person.
+
+- **Header:** Accounting Office **PAL**; CIA / ALL / AEC fields; Commitment ID; Trip Purpose (e.g. "Alliance Workshop"). The report's base currency is COP and the reimbursement currency can be USD. Each expense goes in the currency it was paid in (e.g. PEN on a trip to Peru); Concur loads the rate from the date and the city, so check every date: the rate changes daily.
+- **Supplier** (required; the error mentions "PROVEE"). Search Concur's list by the legal name or the tax ID on the invoice (`trip.py next` shows them): hotels and restaurants are often registered under their company's name, not their trade name.
+  - payments to **foreign companies**: always **"(444444444) PAGOS AL EXTRANJERO"**, even if the company shows up in the list under its own name (confirmed by the maintainer, Nov 2026). This rule is **only for CIAT-entity staff in the Americas**: not for Bioversity staff or other regions;
+  - a Colombian business: the registered one if the search finds it; otherwise "(00000000) N/A";
+  - lines claimed with the missing receipts declaration: **the employee**.
+- **Request lines:** each expense is linked to its line of the Travel Request (meals, local transport, hotel).
+- **Hotel:** the form asks for the date range and calculates the nights.
+- **Corporate card:** the charges arrive in COP, with expense type "Undefined" and city Palmira by default. Fix each one: type, city, supplier, request line and comment. The home page mentions a 40-day deadline.
+- **Air tickets:** the agency charges the Alliance directly, so the ticket goes as Company Paid.
+- **Expenses without a receipt:** claimed with the office's **missing receipts declaration**, a **Word form**. Prepare the list for it (date, description, currency and amount of each expense); the person fills it in, signs it (an electronic signature is fine), saves it as **PDF** and uploads it to Report Attachments. The expense sheet (list of expenses) goes as an additional attachment.
+- **What the reviewer checks:** that a meal claimed without a receipt isn't also on a hotel receipt (a hotel bill that includes meals), and that every corporate card charge is assigned to the trip.
 
 ## 1. Expense types and accounts
 
@@ -174,7 +190,7 @@ HR travel (appointment, relocation, repatriation, compassionate) has its own acc
 - **Personal portion (personal days)**: the Alliance pays only the official part. Tick "Personal Travel on this trip", do not enter expenses for those days and, if the ticket cost more because of the personal days, charge the difference as A/R Employees. Calculating it requires a quote with the return on the official date; if there is none, flag it.
 - **Other items reimbursable with a receipt**: transfers to terminals, local transport, visas, airport fees, excess baggage for documents (with prior approval), travel insurance, SIM/eSIM.
 - **Not reimbursable**: miles or rewards, in-room movies, fines, non-work expenses. Vaccines and prophylaxis go to the health insurance (Cigna).
-- **Lost receipt**: "Missing Receipt Declaration" form (Manage Receipts → Missing Receipt Declaration).
+- **Lost receipt**: "Missing Receipt Declaration" form (Manage Receipts → Missing Receipt Declaration). In PAL it's a Word form uploaded as PDF (§0.9).
 - **Corporate card**: cardholders should not request a cash advance for hotel and meals, nor out-of-pocket reimbursement.
 - **Private car**: UN rate per mile (in USD) plus tolls and parking.
 - **Multiple overland trips**: a single monthly TR and a single monthly expense report are allowed.

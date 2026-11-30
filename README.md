@@ -99,7 +99,7 @@ Reports that were sent back are the most valuable source: each processor comment
 
 ## Status
 
-Tested end to end on a real 23-line report (CIAT, personal card, Nov 2026). These parts come from the Finance guides and haven't been tested live yet: the corporate card flow, Bioversity specifics and the delegate option. The v1.5 changes to save credits (helper agent, `trip.json`, batched browser steps, text checks) were tested with sample files, not yet on a real report in Concur: the first real uses and their feedback notes will tell. If something in Concur doesn't match, the skill says so, goes with what's on screen and drafts a field note.
+Tested end to end on a real 23-line report (CIAT, personal card, Nairobi, Nov 2026) and used on two reports processed in the Americas (PAL, Nov 2026), whose rules are in `references/alliance-concur.md` §0.9. These parts come from the Finance guides and haven't been tested live yet: the corporate card flow, Bioversity specifics and the delegate option. The v1.5 changes to save credits (helper agent, `trip.json`, batched browser steps, text checks) were tested with sample files, not yet on a real report in Concur: the first real uses and their feedback notes will tell. If something in Concur doesn't match, the skill says so, goes with what's on screen and drafts a field note.
 
 Hosted in the alliance-datascience GitHub organization; it is not an official tool of the Alliance's Finance team. Alliance policy always takes precedence over what's written here.
 
