@@ -14,7 +14,7 @@ body:
     attributes:
       label: Skill version
       description: Shown in SKILL.md (metadata.version) or in the release you downloaded.
-      placeholder: "1.6"
+      placeholder: "1.7"
   - type: input
     id: hub
     attributes:

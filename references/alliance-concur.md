@@ -1,6 +1,6 @@
 # Reference: Concur rules and forms at the Alliance
 
-Sources (SharePoint Alliance-Finance): "SAP Concur guideline – TR (Travel Request)" and "SAP Concur Guideline – ER (Expense Report)" (Oct 2023), "SAP CONCUR Guideline – Alliance Workshops" (Jul 2024), Travel Policy PO-08-BOF v05 (Aug 2024) and the note "Travel essentials in Europe" (Nov 2026), plus what was observed while filling in real reports (Nov 2026).
+Sources (SharePoint Alliance-Finance): "SAP Concur guideline – TR (Travel Request)" (updated version shared in Nov 2026; summarized in `travel-request.md`), "SAP Concur Guideline – ER (Expense Report)" (Oct 2023), "SAP CONCUR Guideline – Alliance Workshops" (Jul 2024), Travel Policy PO-08-BOF v09 (29 Sep 2026), Corporate Credit Card Procedure PRO-182-BOF v00 (Jan 2026) and the note "Travel essentials in Europe" (Nov 2026), plus what was observed while filling in real reports (Nov 2026).
 
 **Section 0 takes precedence over the rest**: it is what was seen on the actual screen. Sections 1–7 come from the guidelines and are useful for rules and context; where a field or expense type name differs, use the one in section 0. How to operate the browser is covered in `concur-browser.md`.
 
@@ -14,7 +14,7 @@ Contents: 0) Actual screen (0.1 General · 0.2 Request · 0.3 Creating the repor
 - The language depends on each user's profile: with British English the report is called **Expense Claim**; with US English, **Expense Report**. Read the screen before looking for a button by name. Dates are in MM/DD/YYYY format.
 - Paths: requests `/nui/travelrequest`; expenses `/nui/expense` (reports, "Available Expenses", "Available Receipts"); a report `/nui/expense/reports/<id>`; an expense `/nui/expense/reports/<id>/expenses/<id>`.
 - Home page: "Requests", "Expense Reports", "Available Expenses" and "Approvals" (items the person must approve as a supervisor: do not touch).
-- Company notice on the home page: corporate card expenses have a limit of **40 days** after return. The policy says 15 days to submit the expense report: aim for 15.
+- Company notice on the home page: corporate card expenses have a limit of **40 days** after return. The Corporate Credit Card Procedure says **40 working days** after the trip, with supporting documents; after that the card is blocked. The Travel Policy says 15 calendar days to submit the expense report: aim for 15.
 - "View" filters: in Manage Expenses → Active, Sent for Payment (90 Days), Last 90 Days, This Year, Last Year, Date Range; in Manage Requests → Active, Not Submitted, Pending Approval, Approved, Cancelled, Closed, All Requests.
 
 ### 0.2 Request (Create New Request)
@@ -104,6 +104,7 @@ Each employee belongs to one legal entity; it shows in the header fields.
 | Report approval flow | Always goes through review (clearance) | May go directly to the expense processor |
 | Currencies accepted in Agresso | CIAT list (§4) | Bioversity list (§4) |
 | M&I in Palmira | "Unsupported Palmira Per-diem Expenses" exists | Not applicable |
+| Travel request | Default currency of other expected expenses: the duty station's; M&I changed to USD; Family Members (HR travel); Commitment ID; Request ID replaces the SV (Soliviaje) | Default currency USD; M&I fixed in USD; non-staff need a Supplier ID from Accounts Payable; Request ID replaces the TA number. Details: `travel-request.md` |
 
 Intra-Alliance expense (contract held by one entity, paid by the other): the other entity's code cannot be entered; write in the Comments of the header and of each expense "Intra-Alliance, the real expense will be covered by <entity> <code>".
 
@@ -126,7 +127,7 @@ Institutional travel agencies according to the 2024–2025 travel mapping (confi
 
 Contacts:
 - Concur support (access, profiles, errors): Alliance-ITsupport@cgiar.org.
-- Corporate card: Alliance-CorporateCreditCard@cgiar.org.
+- Corporate card (applications, limit changes, closing, questions): Alliance-CorporateCreditCard@cgiar.org. Applying requires passing the corporate card training first.
 - Europe travel office: alliance-traveleurope@cgiar.org.
 - Guidelines, videos and FAQs: Alliance-Finance SharePoint ("What you need to know about SAP Concur", "Frequently SAP Concur Asked Questions", "Travel Buddy"). The skill doesn't need them: what matters from them is in this file, so don't search SharePoint for it.
 - Each region has Concur "Champions" (go-to users) who answer local questions.
@@ -137,7 +138,7 @@ Seen on two real reports (CIAT entity, Nov 2026); confirm on screen and with the
 
 - **Header:** Accounting Office **PAL**; CIA / ALL / AEC fields; Commitment ID; Trip Purpose (e.g. "Alliance Workshop"). The report's base currency is COP and the reimbursement currency can be USD. Each expense goes in the currency it was paid in (e.g. PEN on a trip to Peru); Concur loads the rate from the date and the city, so check every date: the rate changes daily.
 - **Supplier** (required; the error mentions "PROVEE"). Search Concur's list by the legal name or the tax ID on the invoice (`trip.py next` shows them): hotels and restaurants are often registered under their company's name, not their trade name.
-  - payments to **foreign companies**: always **"(444444444) PAGOS AL EXTRANJERO"**, even if the company shows up in the list under its own name (confirmed by the maintainer, Nov 2026). This rule is **only for CIAT-entity staff in the Americas**: not for Bioversity staff or other regions;
+  - payments to **foreign companies**: search the list by the company's tax ID (and its legal name). If it's registered with its tax ID, use that real supplier; if it isn't, **"(444444444) PAGOS AL EXTRANJERO"** (confirmed by the maintainer, Nov 2026). This rule is **only for CIAT-entity staff in the Americas**: not for Bioversity staff or other regions;
   - a Colombian business: the registered one if the search finds it; otherwise "(00000000) N/A";
   - lines claimed with the missing receipts declaration: **the employee**.
 - **Request lines:** each expense is linked to its line of the Travel Request (meals, local transport, hotel).
@@ -177,22 +178,27 @@ Alliance workshops with non-staff participants (94… accounts, purpose "Allianc
 
 Workshop costs (venue, catering, refreshments, M&I paid on site to participants) go in a separate TR raised by the responsible staff member, using 94… accounts. Each non-staff participant has their own TR and their own expense report. Non-staff cannot request a cash advance. Staff attending a workshop use the regular 97… accounts.
 
-HR travel (appointment, relocation, repatriation, compassionate) has its own accounts and the "NON AEC" code: see the TR guideline.
+HR travel uses the code "(NONAEC) NON AEC" in every budget field and these accounts: Travel - Appointment 91252 · Travel - Reallocation (relocation) 91251 · Travel - Compassionate 91254 (CIAT only) · Travel - Repatriation 69801 (Bioversity) / 65002 (CIAT).
 
 ## 2. Policy rules that most often get reports sent back
 
 - **Deadline**: expense report within 15 calendar days after return. Late reports may not be processed. No new cash advance is issued while an earlier one has not been settled with an expense report.
 - **TR before anything else**: approved before departure and before any spending, even if the trip costs the Alliance nothing (zero-cost TR with Fare at 0). It also serves as security authorization and for insurance.
 - **Receipts**: required except for transactions under USD 25 (corporate card) or USD 15 (other payment methods).
-- **Air tickets**: only through the institutional agency; reported with the e-ticket and boarding passes, payment "Company Paid". Tickets bought elsewhere are not reimbursed without an approved exception.
-- **Hotel**: capped at 120 % of the UN rate, with the hotel invoice. In Palmira, stay on campus.
-- **Hospitality**: receipt + names of attendees, their entity and the reason. The employee deducts their own portion from their M&I.
-- **Personal portion (personal days)**: the Alliance pays only the official part. Tick "Personal Travel on this trip", do not enter expenses for those days and, if the ticket cost more because of the personal days, charge the difference as A/R Employees. Calculating it requires a quote with the return on the official date; if there is none, flag it.
-- **Other items reimbursable with a receipt**: transfers to terminals, local transport, visas, airport fees, excess baggage for documents (with prior approval), travel insurance, SIM/eSIM.
-- **Not reimbursable**: miles or rewards, in-room movies, fines, non-work expenses. Vaccines and prophylaxis go to the health insurance (Cigna).
+- **Air tickets**: only through the institutional agency; reported with the e-ticket and boarding passes, payment "Company Paid". Tickets bought elsewhere are not reimbursed without an approved exception. Cheapest flexible fare, most direct route. Class: economy for all staff; for trips of 9 hours or more, premium economy or an extra-legroom seat with budget and supervisor approval, business only for SMT members; a documented medical condition goes to the Palmira or Rome Travel Focal Point.
+- **Long stopovers** (flights over 10 hours): a stopover over 5 hours allows an airport lounge; over 5 hours at night (11 p.m. to 6 a.m.) or over 10 hours, a hotel.
+- **Train**: encouraged; the traveler may buy the ticket and, with budget and supervisor approval, travel first class. **Hired vehicle**: only when there's no other transport, it's cheaper or saves considerable time; include it in the TR if foreseen, otherwise a written justification goes with the expense report.
+- **Hotel**: capped at 120 % of the UN rate, with the hotel invoice; a standard single room; room, taxes, service and mandatory charges are reimbursable. In Palmira, stay on campus; off campus it's capped at the guesthouse rate (if campus is full, the actual cost).
+- **Hospitality**: receipt + names of attendees, their entity and the reason. The employee deducts their own portion from their M&I. Representation means business hospitality for third parties: internal events and internal workshops aren't representation; when in doubt, the region's Travel Accounting focal point decides before the expense. Card charges that are only hospitality go in their own expense report, which doesn't need a TR.
+- **Personal portion (personal days)**: the Alliance pays only the official part. Any non-official deviation (extra days, an extra destination, a different class) is a personal extension at the traveler's cost. Tick "Personal Travel on this trip", do not enter expenses for those days and, if the ticket cost more because of the personal days, charge the difference as A/R Employees. Calculating it requires a quote with the return on the official date; if there is none, flag it.
+- **Other items reimbursable with a receipt**: transfers to terminals, local transport, visas and their photos and entry permits, airport fees, excess baggage for official documents (with prior approval), travel insurance, SIM/eSIM. Also a passport renewed early because it ran out of blank pages, or a first passport for local staff who need one for official travel.
+- **Travel insurance**: travelers without permanent international coverage must buy health insurance (e.g. Assist Card) at least five business days before the trip. AIARC accident insurance (BTA) only applies if the TR was approved before travelling.
+- **Not reimbursable**: miles or rewards, in-room movies, fines, non-work expenses. Vaccines and prophylaxis go to the health insurance (Cigna); if it doesn't cover them, they're reimbursed.
 - **Lost receipt**: "Missing Receipt Declaration" form (Manage Receipts → Missing Receipt Declaration). In PAL it's a Word form uploaded as PDF (§0.9).
-- **Corporate card**: cardholders should not request a cash advance for hotel and meals, nor out-of-pocket reimbursement.
-- **Private car**: UN rate per mile (in USD) plus tolls and parking.
+- **Corporate card**: mandatory for travel expenses for IRS and NRS staff, under the Corporate Credit Card Policy; people who travel less than once a year can use a one-use card or a cash advance instead. Only for official travel and business representation expenses; cash withdrawals are disabled. Every card charge needs its supporting document in the expense report (e-ticket receipt, hotel booking and payment receipts…), except under USD 25. One-use cards issued by the HQ Travel Unit are reconciled by the traveler in the same way. Cardholders should not request a cash advance for hotel and meals, nor out-of-pocket reimbursement.
+- **Private car**: UN rate per mile (in USD) plus tolls and parking. If chosen for convenience, the reimbursement can't exceed the economy airfare or train plus terminal transport.
+- **Unused tickets and advances**: unused tickets are returned with the unused part of the allowance; if the expense report is lower than the advance, the balance is owed and may be deducted from payroll.
+- **Exceptions** to the policy: approved by the Regional Business Operations & Finance Manager or the Regional Travel Focal Point.
 - **Multiple overland trips**: a single monthly TR and a single monthly expense report are allowed.
 - **Exchange rate**: the rate on the transaction date, which Concur applies automatically.
 - Europe only: air tickets in EUR.
@@ -205,8 +211,8 @@ HR travel (appointment, relocation, repatriation, compassionate) has its own acc
 - **Urban area**: actual cost with receipts (one line per receipt); the cap is still the day's M&I.
 - **Rural area**: claimed per day using the percentages, without receipts.
 - **Incidentals**: up to 15 % of M&I, no receipt needed. They are actual costs, not an automatic entitlement.
-- Requires at least one night away.
-- Trips longer than 15 days: agree on a cheaper alternative with the supervisor.
+- Earlier policy versions required at least one night away; the 2026 version doesn't mention it.
+- Trips longer than 15 calendar days: the daily M&I amount can be set by the person responsible, following the budget holder's guidance, without receipts; the DSA's M&I portion stays the maximum (policy §7.1.8).
 - The old guideline asked for a single M&I line with the sheet "Alliance Meals & Incidentals Claim SAP Concur.xlsx"; in current urban reports each receipt is entered and the day-by-day expense sheet is attached (see SKILL.md, step 8).
 
 Cap example: USD 60, hotel with breakfast, lunch provided by the event → claimable that day = 60 × (40 % dinner + 15 % incidentals) = USD 33.
@@ -231,15 +237,9 @@ If the currency is not on the entity's list, it is recorded as its USD equivalen
 - **Cash Advance Return**: "Remaining" balance of the cash advance, in the default currency. E.g.: advance 500, out-of-pocket expenses 300 → return 200.
 - Report status: Report Details → Report Timeline. The report can be **Recall**ed as long as the processor has not approved it.
 
-## 6. Request fields (according to the guideline)
+## 6. Request fields
 
-- **Trip Title**: maximum 32 characters, "where – when – what". Migrates to Agresso.
-- **Budget code / AEC**: filter on "either". CIAT: CIAT/Project = CIAT, ALL/BUS = ALL, travel AEC (ending in TV). For another code or entity, use **Allocate** on each expense.
-- Intra-Alliance expense (contract held by one entity, paid by the other): note it in the Comments of the header and of each expense, with the real code.
-- **Fare**: agency quote; country of origin and final destination; itinerary in Comments. Ticket paid by a third party: Fare at 0. If there is an intercity train or bus leg, add it too.
-- **Meals & Incidentals / Hotel**: destination country and city; the system calculates using the DSA rate. Days can be reduced, not increased.
-- **Cash Advance**: Request Details → Add Cash Advance; in USD or in the default currency.
-- To cancel a trip use **Cancel Request**, never Close Request; if expenses have already been incurred, it cannot be cancelled: submit an expense report instead.
+In `references/travel-request.md`, from the updated TR guideline (Nov 2026): header, expected expenses, allocation, cash advance, submission and cancellation, with the CIAT and Bioversity differences.
 
 ## 7. Alerts and support
 
